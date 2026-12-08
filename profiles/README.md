@@ -1,6 +1,6 @@
 # Seccomp and AppArmor Profiles for Rootless BuildKit
 
-Running `moby/buildkit:rootless` inside an unprivileged container requires creating nested user namespaces (`RootlessKit`) and mounting layers with `fuse-overlayfs`. Many online guides recommend passing `--security-opt seccomp=unconfined --security-opt apparmor=unconfined`, which disables two full kernel security layers.
+Running `moby/buildkit:v0.35.1-rootless` inside an unprivileged container requires creating nested user namespaces (`RootlessKit`) and mounting layers with `fuse-overlayfs`. Many online guides recommend passing `--security-opt seccomp=unconfined --security-opt apparmor=unconfined`, which disables two full kernel security layers.
 
 In a hardened enterprise environment, administrators prepare targeted profiles on the host instead:
 

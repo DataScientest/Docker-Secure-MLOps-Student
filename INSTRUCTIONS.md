@@ -2,7 +2,7 @@
 
 ## Objectives
 
-1. Check host confinement status (AppArmor availability and baseline `alpine:3.20` image).
+1. Check host confinement status (AppArmor availability and baseline `alpine:3.25` image).
 2. Inspect `/proc/self/status` and `/proc/self/attr/current` inside a hardened container (`--read-only`, `--tmpfs /tmp:rw,noexec,nosuid,size=32m`, `--user 1000:1000`, `--cap-drop=ALL`, `--security-opt=no-new-privileges`, `--network none`).
 3. Verify experimentally that seven restricted operations behave as expected (six blocked, only volatile `/tmp` data writes allowed).
 
@@ -12,11 +12,11 @@
 
 1. Verify you are in the `Docker-Secure-MLOps-Student` workspace.
 2. Check `/sys/module/apparmor/parameters/enabled`.
-3. Pull `docker.io/library/alpine:3.20`.
+3. Pull `docker.io/library/alpine:3.25`.
 
 ### Exercise 5.1: Audit Kernel Protections in `/proc/self/status`
 
-1. Run a standard `alpine:3.20` container and display `Uid`, `CapEff`, `NoNewPrivs`, and `Seccomp` from `/proc/self/status`.
+1. Run a standard `alpine:3.25` container and display `Uid`, `CapEff`, `NoNewPrivs`, and `Seccomp` from `/proc/self/status`.
 2. Run a hardened container with `--read-only`, `--tmpfs /tmp:rw,noexec,nosuid,size=32m`, `--user 1000:1000`, `--cap-drop=ALL`, `--security-opt=no-new-privileges` (Docker also accepts `:true`, while Podman requires omitting `:true`), and `--network none`, and verify `CapEff: 0000000000000000`, `NoNewPrivs: 1`, `Seccomp: 2`, and `/proc/self/attr/current`.
 
 ### Exercise 5.2: Verify Actions That Must Be Refused
