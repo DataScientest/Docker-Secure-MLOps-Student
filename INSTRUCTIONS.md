@@ -13,9 +13,9 @@
 1. Check `docker compose version` and `podman-compose --version` (or `podman compose version`).
 2. Tag your local image as `localhost/lab-api:1.0.0` in both Docker and Podman so a single `compose.yaml` works across both engines.
 
-### Exercise 4.1: Create `.env`, `api_token.txt`, and `compose.yaml`
+### Exercise 4.1: Create `.env`, `secrets/api_token.txt`, and `compose.yaml`
 
-1. Create `api_token.txt` with restricted permissions (`chmod 600`).
+1. Create an isolated `secrets/` directory (`mkdir -p secrets && chmod 700 secrets`) and place `api_token.txt` inside it with `chmod 644 secrets/api_token.txt` so both `docker compose` and `podman-compose` (where internal `appuser` UID `1000` maps to a subordinate UID without `--userns=keep-id`) can read `/run/secrets/api_token`.
 2. Copy `.env.example` to `.env`.
 3. Author `compose.yaml` with:
    - a `backend` service using `docker.io/library/redis:7-alpine`, named volume `backend-data:/data`, and a `healthcheck` running `redis-cli ping`;
@@ -30,6 +30,6 @@
 
 ### Exercise 4.3: Deploy the Exact Same `compose.yaml` with Podman Compose
 
-1. Without editing `compose.yaml`, start the stack with `podman-compose up -d` (or `podman compose up -d`).
+1. Without editing `compose.yaml`, start the stack with `podman-compose up -d` (or `podman compose up -d`). Note: Podman 3.x logs that the `service_healthy` condition is skipped; Podman 4+ waits for the healthcheck.
 2. Verify `/health`, `/info`, and `/run/secrets/api_token`.
 3. Tear down the stack with `podman-compose down` (or `podman compose down`).
