@@ -26,7 +26,7 @@ Modify `Dockerfile` in the `build` stage so the `RUN` step:
 ### Exercise 6.2: Build with BuildKit Rootless and Push to Test Registry
 
 1. Run `moby/buildkit:rootless` (`buildctl-daemonless.sh`) with `profiles/buildkit-rootless-seccomp.json` (and `apparmor=buildkit-rootless` on AppArmor-enabled VMs), `--oci-worker-no-process-sandbox`, `--progress=plain`, `--secret id=build_token,src=/run/build_token.txt`, and `config.json` mounted read-only (`ro`), exporting `/tmp/out/lab-api-1.0.0.tar`.
-2. Load the archive and push `localhost:5000/lab-api:1.0.0` to the local registry.
+2. Load the archive and push `localhost:5000/lab-api:1.0.0` to the local registry (on Podman 3.x, if `podman load` tags the loaded image as `localhost/1.0.0:latest`, run `podman tag localhost/1.0.0:latest localhost:5000/lab-api:1.0.0` before `podman push`).
 
 ### Exercise 6.3: Scan with Trivy Without Docker Socket
 
