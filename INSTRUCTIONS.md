@@ -1,33 +1,35 @@
-# Chapter 2 Instructions: Daemonless Builds with Kaniko and BuildKit Rootless
+# Chapter 3 Instructions: Running Rootless Containers with Docker and Podman
 
 ## Objectives
 
-1. Prepare an output directory for portable image tarballs (`/tmp/out`) and inspect available Seccomp/AppArmor profiles.
-2. Build `lab-api` without a host Docker daemon using `moby/buildkit:rootless` (`buildctl-daemonless.sh`) and targeted security profiles.
-3. Build the exact same `Dockerfile` using Kaniko in userspace.
-4. Load both archives into your local runtime and verify identical image configuration.
+1. Verify rootless status and `lab-api:1.0.0` availability across Docker and Podman.
+2. Run a two-container stack (`lab-api` + `redis:7-alpine`) with a dedicated network and named volume under Docker, then reproduce the exact workflow under Podman rootless.
+3. Verify on the host that containerized processes run under your ordinary user rather than `root`.
+4. Observe and resolve the rootless UID mapping pitfall on a writable bind mount using `--userns=keep-id`.
 
 ## Tasks
 
-### Exercise 2.0: Prepare Output Directory and Check Profiles
+### Exercise 3.0: Verify Rootless Runtimes and Image Availability
 
-1. Verify `Dockerfile` is present in the repository root.
-2. Create `/tmp/out`.
-3. Check `profiles/buildkit-rootless-seccomp.json` (or `/etc/docker/seccomp/buildkit-rootless.json` if pre-installed by your admin) and AppArmor status on your host.
+1. Inspect `docker info` security options and `podman info` rootless status.
+2. Confirm `lab-api:1.0.0` is available locally (or build/load it from Chapter 1/2).
 
-### Exercise 2.1: Build with BuildKit Rootless
+### Exercise 3.1: Run, Inspect, and Connect with Docker
 
-1. Run `moby/buildkit:rootless` with `--entrypoint buildctl-daemonless.sh` and `BUILDKITD_FLAGS="--oci-worker-no-process-sandbox"`.
-2. Mount the repository context read-only (`ro`) at `/work` and `/tmp/out` at `/out`.
-3. Apply the Seccomp profile (`profiles/buildkit-rootless-seccomp.json`) and, on AppArmor-enabled Ubuntu hosts, the admin AppArmor profile (`buildkit-rootless`).
-4. Export the image archive to `/tmp/out/lab-buildkit.tar`.
+1. Create a custom network `lab-net` and a named volume `lab-data`.
+2. Start `redis:7-alpine` named `lab-redis` on `lab-net` with `lab-data` mounted at `/data`.
+3. Start `lab-api:1.0.0` named `lab-api` on `lab-net`, publishing port `8000:8000` and setting `BACKEND_URL=redis://lab-redis:6379`.
+4. Inspect logs, verify internal DNS resolution of `lab-redis` via `docker exec`, query `/health` and `/info`, and inspect host process ownership with `ps -ef`.
+5. Clean up containers, network, and volume.
 
-### Exercise 2.2: Build with Kaniko
+### Exercise 3.2: Reproduce the Workflow with Podman Rootless
 
-1. Run Kaniko (using your enterprise fork mirror of `chainguard-forks/kaniko`, or `gcr.io/kaniko-project/executor:v1.24.0` for observation on the training VM) with `/workspace` mounted read-only (`ro`) and `/tmp/out` mounted at `/out`.
-2. Pass `--no-push` and `--tar-path /out/lab-kaniko.tar`.
+1. Repeat the exact network, volume, `lab-redis`, and `lab-api` lifecycle using `podman`.
+2. Check logs, DNS/connectivity, `/health`, `/info`, and host `ps -ef` ownership.
+3. Clean up containers, network, and volume.
 
-### Exercise 2.3: Load and Compare Both Image Archives
+### Exercise 3.3: Resolve Bind-Mount UID Mapping with `--userns=keep-id`
 
-1. Load both `/tmp/out/lab-buildkit.tar` and `/tmp/out/lab-kaniko.tar` into your local container runtime.
-2. Inspect `Config.User` and `Config.Entrypoint` for both images to confirm functional equivalence.
+1. Create a local directory `~/lab-bind`.
+2. Mount it as a bind mount at `/data` in a `podman run --rm` container based on `lab-api:1.0.0` (running as `appuser`, UID `1000`) without `--userns=keep-id`, and observe why creating `/data/test.txt` fails.
+3. Re-run with `--userns=keep-id`, observe ownership and successful write, then remove `~/lab-bind`.
