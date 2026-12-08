@@ -1,4 +1,4 @@
-# Reference AppArmor profile for moby/buildkit:rootless on Ubuntu 24.04+
+# Reference AppArmor profile for moby/buildkit:v0.35.1-rootless on Ubuntu 24.04+
 # Installed and loaded by a system administrator:
 #   sudo cp profiles/buildkit-rootless.apparmor /etc/apparmor.d/buildkit-rootless
 #   sudo apparmor_parser -r /etc/apparmor.d/buildkit-rootless
