@@ -24,7 +24,7 @@ services:
 
 secrets:
   api_token:
-    file: ./api_token.txt
+    file: ./secrets/api_token.txt
 
 volumes:
   backend-data:
