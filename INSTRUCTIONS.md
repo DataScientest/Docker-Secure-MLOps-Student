@@ -1,35 +1,35 @@
-# Chapter 3 Instructions: Running Rootless Containers with Docker and Podman
+# Chapter 4 Instructions: Rootless Orchestration with Docker Compose and Podman Compose
 
 ## Objectives
 
-1. Verify rootless status and `lab-api:1.0.0` availability across Docker and Podman.
-2. Run a two-container stack (`lab-api` + `redis:7-alpine`) with a dedicated network and named volume under Docker, then reproduce the exact workflow under Podman rootless.
-3. Verify on the host that containerized processes run under your ordinary user rather than `root`.
-4. Observe and resolve the rootless UID mapping pitfall on a writable bind mount using `--userns=keep-id`.
+1. Verify Compose tooling availability across Docker and Podman on your host.
+2. Write a portable `compose.yaml` with `.env`, `healthcheck`, `depends_on: condition: service_healthy`, and file-based `secrets:`.
+3. Deploy and verify the exact same `compose.yaml` with `docker compose` and with `podman-compose` / `podman compose`.
 
 ## Tasks
 
-### Exercise 3.0: Verify Rootless Runtimes and Image Availability
+### Exercise 4.0: Verify Compose Tooling and Canonical Image Tags
 
-1. Inspect `docker info` security options and `podman info` rootless status.
-2. Confirm `lab-api:1.0.0` is available locally (or build/load it from Chapter 1/2).
+1. Check `docker compose version` and `podman-compose --version` (or `podman compose version`).
+2. Tag your local image as `localhost/lab-api:1.0.0` in both Docker and Podman so a single `compose.yaml` works across both engines.
 
-### Exercise 3.1: Run, Inspect, and Connect with Docker
+### Exercise 4.1: Create `.env`, `api_token.txt`, and `compose.yaml`
 
-1. Create a custom network `lab-net` and a named volume `lab-data`.
-2. Start `redis:7-alpine` named `lab-redis` on `lab-net` with `lab-data` mounted at `/data`.
-3. Start `lab-api:1.0.0` named `lab-api` on `lab-net`, publishing port `8000:8000` and setting `BACKEND_URL=redis://lab-redis:6379`.
-4. Inspect logs, verify internal DNS resolution of `lab-redis` via `docker exec`, query `/health` and `/info`, and inspect host process ownership with `ps -ef`.
-5. Clean up containers, network, and volume.
+1. Create `api_token.txt` with restricted permissions (`chmod 600`).
+2. Copy `.env.example` to `.env`.
+3. Author `compose.yaml` with:
+   - a `backend` service using `docker.io/library/redis:7-alpine`, named volume `backend-data:/data`, and a `healthcheck` running `redis-cli ping`;
+   - an `api` service using `localhost/lab-api:1.0.0`, port `${API_PORT}:8000`, `BACKEND_URL=${BACKEND_URL}`, `secrets: [api_token]`, and `depends_on` waiting on `backend` with `condition: service_healthy`.
 
-### Exercise 3.2: Reproduce the Workflow with Podman Rootless
+### Exercise 4.2: Deploy and Verify with Docker Compose
 
-1. Repeat the exact network, volume, `lab-redis`, and `lab-api` lifecycle using `podman`.
-2. Check logs, DNS/connectivity, `/health`, `/info`, and host `ps -ef` ownership.
-3. Clean up containers, network, and volume.
+1. Start the stack with `docker compose up -d` and check `docker compose ps`.
+2. Query `/health` and `/info` (`secret_mounted` must be `true`).
+3. Inspect `Config.Env` to confirm the secret value is absent from environment variables, and verify `/run/secrets/api_token` inside the `api` container.
+4. Tear down the stack with `docker compose down`.
 
-### Exercise 3.3: Resolve Bind-Mount UID Mapping with `--userns=keep-id`
+### Exercise 4.3: Deploy the Exact Same `compose.yaml` with Podman Compose
 
-1. Create a local directory `~/lab-bind`.
-2. Mount it as a bind mount at `/data` in a `podman run --rm` container based on `lab-api:1.0.0` (running as `appuser`, UID `1000`) without `--userns=keep-id`, and observe why creating `/data/test.txt` fails.
-3. Re-run with `--userns=keep-id`, observe ownership and successful write, then remove `~/lab-bind`.
+1. Without editing `compose.yaml`, start the stack with `podman-compose up -d` (or `podman compose up -d`).
+2. Verify `/health`, `/info`, and `/run/secrets/api_token`.
+3. Tear down the stack with `podman-compose down` (or `podman compose down`).
