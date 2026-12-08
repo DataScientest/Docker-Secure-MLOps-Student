@@ -1,0 +1,43 @@
+# Reference AppArmor profile for moby/buildkit:rootless on Ubuntu 24.04+
+# Installed and loaded by a system administrator:
+#   sudo cp profiles/buildkit-rootless.apparmor /etc/apparmor.d/buildkit-rootless
+#   sudo apparmor_parser -r /etc/apparmor.d/buildkit-rootless
+
+#include <tunables/global>
+
+profile buildkit-rootless flags=(attach_disconnected,mediate_deleted) {
+  #include <abstractions/base>
+
+  userns,
+
+  network,
+
+  capability setuid,
+  capability setgid,
+  capability sys_admin,
+  capability sys_chroot,
+  capability mknod,
+  capability net_raw,
+  capability dac_override,
+  capability chown,
+  capability fowner,
+
+  mount fstype=overlay,
+  mount fstype=fuse,
+  mount fstype=fuse.fuse-overlayfs,
+  mount fstype=tmpfs,
+  mount fstype=proc,
+  mount fstype=sysfs,
+  mount fstype=devpts,
+  mount options=(rw, bind) -> /**,
+  mount options=(ro, bind) -> /**,
+  umount,
+
+  file,
+  owner /home/user/.local/share/buildkit/** rw,
+  owner /tmp/** rw,
+
+  deny /etc/passwd w,
+  deny /etc/shadow rw,
+  deny /root/** rw,
+}
