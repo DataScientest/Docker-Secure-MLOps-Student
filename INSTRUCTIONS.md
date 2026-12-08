@@ -24,8 +24,8 @@
 
 ### Exercise 3.2: Reproduce the Workflow with Podman Rootless
 
-1. Repeat the exact network, volume, `lab-redis`, and `lab-api` lifecycle using `podman`.
-2. Check logs, DNS/connectivity, `/health`, `/info`, and host `ps -ef` ownership.
+1. Repeat the exact network, volume, `lab-redis`, and `lab-api` lifecycle using `podman`. (On Ubuntu 22.04 with Podman 3.x/CNI, if `podman run` reports a CNI plugin version error after `podman network create`, run `sed -i 's/"1.0.0"/"0.4.0"/' ~/.config/cni/net.d/lab-net.conflist`; Podman 4+ with `netavark` does not require this step.)
+2. Check logs, DNS/connectivity, `/health`, `/info`, and host `ps -ef` ownership (note that internal UID `1000` appears under a subordinate host UID such as `100999`).
 3. Clean up containers, network, and volume.
 
 ### Exercise 3.3: Resolve Bind-Mount UID Mapping with `--userns=keep-id`
