@@ -23,7 +23,7 @@ Check the rootless capabilities available on your machine:
 
 Review `app/main.py` and `requirements.txt`, then create:
 
-1. `.dockerignore` excluding `__pycache__`, `*.pyc`, `.git`, `.env`, and `*.txt` (while keeping `requirements.txt` via `!requirements.txt`).
+1. `.dockerignore` excluding `__pycache__`, `*.pyc`, `.git`, `.env`, `secrets/`, and `*.txt` (while keeping `requirements.txt` via `!requirements.txt`).
 2. A multi-stage `Dockerfile` based on `python:3.12-slim` that:
    - installs Python dependencies in a `build` stage under `/install`;
    - creates an unprivileged user `appuser` (UID `1000`) and installs `curl` in the `final` stage;
