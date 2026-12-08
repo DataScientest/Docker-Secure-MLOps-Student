@@ -1,0 +1,30 @@
+services:
+  backend:
+    image: docker.io/library/redis:7-alpine
+    volumes:
+      - backend-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+
+  api:
+    image: localhost/lab-api:1.0.0
+    ports:
+      - "${API_PORT}:8000"
+    environment:
+      BACKEND_URL: ${BACKEND_URL}
+    secrets:
+      - api_token
+    depends_on:
+      backend:
+        condition: service_healthy
+
+secrets:
+  api_token:
+    file: ./api_token.txt
+
+volumes:
+  backend-data:
