@@ -2,9 +2,9 @@
 
 ## Objectives
 
-1. Start a local test registry (`registry:2`) on port `5000` and isolate build secrets and registry authentication outside the build context.
+1. Start a local test registry (`registry:3`) on port `5000` and isolate build secrets and registry authentication outside the build context.
 2. Update `Dockerfile` to consume a build secret via `RUN --mount=type=secret` and audit builder permissions (`id`, `Seccomp`, `NoNewPrivs`, `/root/.ssh`).
-3. Build with `moby/buildkit:rootless` using targeted security profiles, export a portable archive, and push `localhost:5000/lab-api:1.0.0`.
+3. Build with `moby/buildkit:v0.35.1-rootless` using targeted security profiles, export a portable archive, and push `localhost:5000/lab-api:1.0.0`.
 4. Scan the image archive with Trivy without mounting `/var/run/docker.sock`.
 5. Run the published image and confirm zero secret leaks in container filesystem or image history.
 
@@ -12,7 +12,7 @@
 
 ### Exercise 6.0: Start the Test Registry and Isolate Secrets
 
-1. Run `docker.io/library/registry:2` named `lab-registry` on port `5000:5000`.
+1. Run `docker.io/library/registry:3` named `lab-registry` on port `5000:5000`.
 2. Create `/tmp/out`, `/tmp/restricted-secrets`, and `/tmp/restricted-auth` outside the repository directory.
 3. Create `/tmp/restricted-secrets/build_token.txt` (`chmod 600`) and `/tmp/restricted-auth/config.json`.
 
@@ -25,12 +25,12 @@ Modify `Dockerfile` in the `build` stage so the `RUN` step:
 
 ### Exercise 6.2: Build with BuildKit Rootless and Push to Test Registry
 
-1. Run `moby/buildkit:rootless` (`buildctl-daemonless.sh`) with `profiles/buildkit-rootless-seccomp.json` (and `apparmor=buildkit-rootless` on AppArmor-enabled VMs), `--oci-worker-no-process-sandbox`, `--progress=plain`, `--secret id=build_token,src=/run/build_token.txt`, and `config.json` mounted read-only (`ro`), exporting `/tmp/out/lab-api-1.0.0.tar`.
+1. Run `moby/buildkit:v0.35.1-rootless` (`buildctl-daemonless.sh`) with `profiles/buildkit-rootless-seccomp.json` (and `apparmor=buildkit-rootless` when `/sys/module/apparmor/parameters/enabled` is `Y`, omitting it if `N`), `--oci-worker-no-process-sandbox`, `--progress=plain`, `--secret id=build_token,src=/run/build_token.txt`, and `config.json` mounted read-only (`ro`), exporting `/tmp/out/lab-api-1.0.0.tar`.
 2. Load the archive and push `localhost:5000/lab-api:1.0.0` to the local registry (on Podman 3.x, if `podman load` tags the loaded image as `localhost/1.0.0:latest`, run `podman tag localhost/1.0.0:latest localhost:5000/lab-api:1.0.0` before `podman push`).
 
 ### Exercise 6.3: Scan with Trivy Without Docker Socket
 
-Run `aquasec/trivy:0.56.2` on `/tmp/out/lab-api-1.0.0.tar` (`--severity HIGH,CRITICAL`) without mounting `/var/run/docker.sock`.
+Run `aquasec/trivy:0.77.0` on `/tmp/out/lab-api-1.0.0.tar` (`--severity HIGH,CRITICAL`) without mounting `/var/run/docker.sock`.
 
 ### Exercise 6.4: Run Published Image and Verify Zero Secret Leaks
 
